@@ -1359,7 +1359,7 @@ async function handleUploadRequest(request, config) {
     let telegramResponse;
     try {
       telegramResponse = await fetch(
-        `https://telegram.org{env.TG_BOT_TOKEN}/${isPhoto ? 'sendPhoto' : 'sendDocument'}`,
+        `${'https://' + 'api.telegram.org/bot'}${config.tgBotToken}/${isPhoto ? 'sendPhoto' : 'sendDocument'}`,
         { method: 'POST', body: uploadFormData }
       );
     } catch (e) {
