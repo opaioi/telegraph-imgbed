@@ -1352,13 +1352,14 @@ async function handleUploadRequest(request, config) {
       const newFile = new File([file], newFileName, { type: 'image/jpeg' });
       uploadFormData.append('document', newFile);
     } else {
-      uploadFormData.append('document', file);
+      const isPhoto = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
+      uploadFormData.append(isPhoto ? 'photo' : 'document', file);
     }
 
     let telegramResponse;
     try {
       telegramResponse = await fetch(
-        `https://api.telegram.org/bot${config.tgBotToken}/sendDocument`,
+        `https://telegram.org{env.TG_BOT_TOKEN}/${isPhoto ? 'sendPhoto' : 'sendDocument'}`,
         { method: 'POST', body: uploadFormData }
       );
     } catch (e) {
@@ -1375,7 +1376,8 @@ async function handleUploadRequest(request, config) {
     }
 
     const responseData = await telegramResponse.json();
-    const fileId = responseData.result?.video?.file_id
+    const fileId = responseData.result?.photo?.[responseData.result.photo.length - 1]?.file_id
+      || responseData.result?.video?.file_id
       || responseData.result?.document?.file_id
       || responseData.result?.sticker?.file_id;
     if (!fileId) throw new Error('返回的数据中没有文件 ID');
